@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divaa's Mood-Task AI ✦ Aesthetic Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --lavender-mist: #F3F0FF;
+            --peach-cloud: #FFF4ED;
+            --mint-whisper: #E8FFF4;
+            --sakura-pink: #FFE8F0;
+            --lilac-dream: #E6E6FA;
+            --coral-glow: #FFDAB9;
+            --dark-soft: #5A5A6E;
+            --white-glass: rgba(255, 255, 255, 0.65);
+            --shadow-soft: 0 10px 40px rgba(182, 182, 250, 0.25);
+            --shadow-glow: 0 0 20px rgba(255, 209, 220, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--lavender-mist) 0%, var(--sakura-pink) 50%, var(--peach-cloud) 100%);
+            min-height: 100vh;
+            color: var(--dark-soft);
+            padding-bottom: 40px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '✦ ✧ ✺ ❀ ⟡';
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            font-size: 40px; opacity: 0.03; pointer-events: none;
+            animation: float 20s infinite linear; z-index: 0;
+        }
+        @keyframes float {
+            0%   { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+        .container { max-width: 480px; margin: 0 auto; padding: 20px 16px; position: relative; z-index: 1; }
+
+        /* ── Header ── */
+        .header { text-align: center; margin: 24px 0 20px; animation: fadeIn 0.8s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .header h1 {
+            font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700;
+            background: linear-gradient(135deg, #C5B4F0, #FFB7C5, #FFDAB9);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+        .header .subtitle {
+            font-size: 11px; color: #8A8AA0; margin-top: 6px;
+            letter-spacing: 1.5px; text-transform: uppercase;
+        }
+        .header .college-tag {
+            display: inline-block; margin-top: 8px;
+            background: rgba(255,255,255,0.7); border-radius: 20px;
+            padding: 4px 14px; font-size: 10px; color: #9A8AAE;
+            border: 1px solid rgba(197,180,240,0.4); letter-spacing: 0.5px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--white-glass); backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 24px; padding: 20px; margin-bottom: 16px;
+            box-shadow: var(--shadow-soft); border: 1.5px solid rgba(255,255,255,0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+        .card-title {
+            font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600;
+            margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* ── Mood Selector ── */
+        .mood-selector { display: flex; gap: 10px; margin-bottom: 14px; }
+        .mood-btn {
+            flex: 1; padding: 14px 8px; border: 2px solid var(--lilac-dream);
+            border-radius: 16px; background: rgba(255,255,255,0.5);
+            font-size: 26px; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; display: flex; flex-direction: column;
+            align-items: center; gap: 4px;
+        }
+        .mood-btn span.label { font-size: 10px; font-family: 'Poppins', sans-serif; color: #8A8AA0; }
+        .mood-btn:hover { transform: translateY(-3px) scale(1.05); }
+        .mood-btn.active {
+            border-color: #FFB7C5;
+            background: linear-gradient(135deg, var(--sakura-pink), var(--peach-cloud));
+            transform: scale(1.08);
+            box-shadow: 0 4px 15px rgba(255,183,197,0.4);
+        }
+        .mood-btn.active::after {
+            content: '✦'; position: absolute; top: -6px; right: -6px;
+            font-size: 13px; color: #C5B4F0;
+            animation: sparkle 1s infinite;
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* ── AI Suggestion ── */
+        .ai-suggestion {
+            background: linear-gradient(135deg, var(--mint-whisper), var(--lavender-mist));
+            border-radius: 16px; padding: 14px; font-size: 12.5px; line-height: 1.7;
+            border-left: 3px solid #FFB7C5; position: relative; overflow: hidden;
+        }
+        .ai-suggestion::before {
+            content: '✧'; position: absolute; top: 8px; right: 12px;
+            font-size: 22px; opacity: 0.3; animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+
+        /* ── Chart ── */
+        .chart-container { height: 170px; margin-top: 12px; }
+        .stats-mini {
+            display: flex; justify-content: space-around; font-size: 10px;
+            color: #8A8AA0; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .stats-mini b { color: #C5B4F0; }
+
+        /* ── Task Items ── */
+        .task-item {
+            background: rgba(255,255,255,0.88); border-radius: 18px; padding: 14px 16px;
+            margin-bottom: 10px; border-left: 4px solid var(--lilac-dream);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden;
+        }
+        .task-item::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.3));
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .task-item:hover::before { opacity: 1; }
+        .task-item.sorting {
+            background: linear-gradient(135deg, var(--peach-cloud), var(--sakura-pink));
+            transform: scale(1.03); box-shadow: 0 4px 20px rgba(255,183,197,0.55);
+        }
+        .task-item.high    { border-left-color: #FFB7C5; }
+        .task-item.medium  { border-left-color: #FFDAB9; }
+        .task-item.low     { border-left-color: #B5EAD7; }
+        .task-item.done    { opacity: 0.45; }
+        .task-body { flex: 1; }
+        .task-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .task-meta {
+            font-size: 10px; color: #8A8AA0; display: flex; gap: 8px;
+            align-items: center; flex-wrap: wrap;
+        }
+        .energy-badge {
+            padding: 3px 10px; border-radius: 8px; font-size: 9px;
+            font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        .energy-high   { background: linear-gradient(135deg, #FFE0E6, #FFB7C5); }
+        .energy-medium { background: linear-gradient(135deg, #FFF0E0, #FFDAB9); }
+        .energy-low    { background: linear-gradient(135deg, #E0FFF0, #B5EAD7); }
+        .task-toggle {
+            background: none; border: none; font-size: 22px; cursor: pointer;
+            transition: all 0.3s; flex-shrink: 0;
+        }
+        .task-toggle:hover { transform: scale(1.2); }
+
+        /* ── Form ── */
+        input, select {
+            width: 100%; padding: 11px 14px;
+            border: 2px solid var(--lilac-dream); border-radius: 12px;
+            font-family: 'Poppins', sans-serif; font-size: 13px;
+            background: rgba(255,255,255,0.7); margin-bottom: 10px; transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none; border-color: #FFB7C5;
+            box-shadow: 0 0 0 4px rgba(255,183,197,0.2);
+            background: rgba(255,255,255,0.95);
+        }
+        .form-row { display: flex; gap: 8px; }
+        .form-row select { flex: 1; }
+
+        /* ── Buttons ── */
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: 14px;
+            font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase; letter-spacing: 0.8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lilac-dream), var(--sakura-pink));
+            color: var(--dark-soft); box-shadow: 0 4px 15px rgba(230,230,250,0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(255,183,197,0.5); }
+        .btn-sort {
+            background: linear-gradient(135deg, var(--mint-whisper), var(--peach-cloud));
+            color: var(--dark-soft); margin-top: 10px;
+        }
+        .btn-sort:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(181,234,215,0.4); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        /* ── Divider ── */
+        .divider {
+            text-align: center; margin: 20px 0; color: #C5B4F0;
+            font-size: 18px; letter-spacing: 10px; opacity: 0.8;
+        }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center; padding: 34px; color: #8A8AA0; font-size: 13px;
+            background: var(--white-glass); border-radius: 24px;
+            box-shadow: var(--shadow-soft); border: 1.5px solid rgba(255,255,255,0.8);
+        }
+        .empty-state .big-emoji { font-size: 40px; display: block; margin-bottom: 10px; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.9); backdrop-filter: blur(12px);
+            border-radius: 16px; padding: 12px 22px; font-size: 12px; color: var(--dark-soft);
+            box-shadow: 0 8px 30px rgba(182,182,250,0.3); border: 1.5px solid rgba(255,255,255,0.9);
+            z-index: 1000; opacity: 0; transition: opacity 0.4s;
+            max-width: 340px; text-align: center; pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>✦ Mood-Task AI ✦</h1>
+        <div class="subtitle">Aesthetic Productivity • DSA Visualized</div>
+        <div class="college-tag">KK Wagh College of Engineering, Nashik • DSAI Branch</div>
+    </div>
+
+    <!-- Mood Card -->
+    <div class="card">
+        <div class="card-title">⟡ How's Your Energy Today?</div>
+        <div class="mood-selector">
+            <button class="mood-btn" onclick="setMood('low', this)" data-mood="low">
+                🌙<span class="label">Low</span>
+            </button>
+            <button class="mood-btn active" onclick="setMood('medium', this)" data-mood="medium">
+                ☁️<span class="label">Medium</span>
+            </button>
+            <button class="mood-btn" onclick="setMood('high', this)" data-mood="high">
+                ✨<span class="label">High</span>
+            </button>
+        </div>
+        <div class="ai-suggestion" id="aiSuggestion">
+            🤖 AI: Medium energy vibes detected ☁️ Starting with gentle tasks, then power through one focus task for flow state ✦
+        </div>
+    </div>
+
+    <!-- Heatmap Card -->
+    <div class="card">
+        <div class="card-title">❀ Your Energy Heatmap 📊</div>
+        <div class="chart-container"><canvas id="energyChart"></canvas></div>
+        <div class="stats-mini">
+            <span>Peak Time: <b id="peakTime">—</b></span>
+            <span>✦</span>
+            <span>Tasks Done: <b id="totalDone">0</b></span>
+            <span>✦</span>
+            <span>Streak: <b id="streakCount">0</b></span>
+        </div>
+    </div>
+
+    <!-- Add Task Card -->
+    <div class="card">
+        <div class="card-title">✧ Add Smart Task</div>
+        <form id="taskForm">
+            <input type="text" id="taskTitle" placeholder="✦ e.g. Master Binary Search Tree" maxlength="80" required>
+            <div class="form-row">
+                <select id="taskEnergy">
+                    <option value="low">🌱 Low Energy</option>
+                    <option value="medium" selected>☁️ Medium Focus</option>
+                    <option value="high">🔥 High Focus</option>
+                </select>
+                <select id="taskCategory">
+                    <option value="dsa">📚 DSA</option>
+                    <option value="dsai">🧠 DSAI Project</option>
+                    <option value="college">🎓 College</option>
+                    <option value="design">🎨 Design</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">✦ Add to Flow</button>
+        </form>
+        <button id="sortBtn" class="btn btn-sort" onclick="visualSortTasks()">
+            🎬 Visualize Bubble Sort ✦
+        </button>
+    </div>
+
+    <div class="divider">✦ ⟡ ✧ ⟡ ✦</div>
+
+    <div id="tasksContainer"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Constants ── */
+const STORAGE_KEY  = 'mood_tasks_aesthetic';
+const LOG_KEY      = 'energy_log_aesthetic';
+
+const MOOD_WEIGHT  = { low: 1, medium: 2, high: 3 };
+const ENERGY_EMOJI = { low: '🌱', medium: '☁️', high: '🔥' };
+const CAT_EMOJI    = { dsa: '📚', dsai: '🧠', college: '🎓', design: '🎨' };
+
+const DEFAULT_TASKS = [
+    { id: 1, title: '✦ Arrays & Strings Mastery',  energy: 'high',   category: 'dsa',     done: false, date: new Date().toISOString() },
+    { id: 2, title: '🌸 Build Portfolio V4',         energy: 'medium', category: 'design',  done: true,  date: new Date().toISOString() },
+    { id: 3, title: '📝 KK Wagh DSAI Project Docs', energy: 'high',   category: 'college', done: false, date: new Date().toISOString() },
+    { id: 4, title: '🌿 Linked List & Trees Review', energy: 'medium', category: 'dsa',     done: false, date: new Date().toISOString() },
+    { id: 5, title: '🎨 Figma Mood-Board',           energy: 'low',    category: 'design',  done: false, date: new Date().toISOString() },
+];
+
+/* ── State ── */
+let tasks       = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let energyLog   = JSON.parse(localStorage.getItem(LOG_KEY))     || {};
+let currentMood = 'medium';
+let chart       = null;
+let sorting     = false;
+let highStreak  = 0;
+
+/* ── Mood ── */
+function setMood(mood, btn) {
+    currentMood = mood;
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateAI();
+    softSortByMood();
+}
+
+function updateAI() {
+    const pending   = tasks.filter(t => !t.done);
+    const highCount = pending.filter(t => t.energy === 'high').length;
+    let msg;
+    if (currentMood === 'low' && highCount > 0) {
+        msg = `🌙 Low energy flow? Start with 1 gentle 🌱 task. Save ${highCount} focus task${highCount !== 1 ? 's' : ''} 🔥 for your peak time ✦`;
+    } else if (currentMood === 'high') {
+        msg = `✨ Beast mode activated! Perfect time for ${highCount} high-focus 🔥 task${highCount !== 1 ? 's' : ''}. You're in flow state ⟡`;
+    } else {
+        msg = `☁️ Balanced energy detected. AI suggests: Alternate 🌱 easy + 🔥 hard tasks for optimal momentum ✧`;
+    }
+    document.getElementById('aiSuggestion').textContent = '🤖 AI: ' + msg;
+}
+
+/* ── Sort (instant, mood-based) ── */
+function softSortByMood() {
+    if (sorting) return;
+    tasks.sort((a, b) => {
+        const aMatch = MOOD_WEIGHT[a.energy] === MOOD_WEIGHT[currentMood] ? 1 : 0;
+        const bMatch = MOOD_WEIGHT[b.energy] === MOOD_WEIGHT[currentMood] ? 1 : 0;
+        if (bMatch !== aMatch) return bMatch - aMatch;
+        return MOOD_WEIGHT[b.energy] - MOOD_WEIGHT[a.energy];
+    });
+    renderTasks();
+}
+
+/* ── Bubble Sort Visualizer (animated, O(n²)) ── */
+async function visualSortTasks() {
+    if (sorting) return;
+    sorting = true;
+    document.getElementById('sortBtn').disabled = true;
+    showToast('🎬 Bubble Sort running… watch the cards dance! ✦');
+
+    const n = tasks.length;
+    for (let i = 0; i < n - 1; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+            renderTasks([j, j + 1], 'sorting');
+            await sleep(420);
+            if (MOOD_WEIGHT[tasks[j].energy] < MOOD_WEIGHT[tasks[j + 1].energy]) {
+                [tasks[j], tasks[j + 1]] = [tasks[j + 1], tasks[j]];
+                renderTasks([j, j + 1], 'sorting');
+                await sleep(420);
+            }
+        }
+    }
+
+    sorting = false;
+    document.getElementById('sortBtn').disabled = false;
+    saveTasks();
+    showToast('✦ Sorted by energy! High focus tasks at the top ✨');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ── Energy Log (Hash Map O(1)) ── */
+function logEnergy() {
+    const h = String(new Date().getHours());
+    energyLog[h] = (energyLog[h] || 0) + 1;
+    localStorage.setItem(LOG_KEY, JSON.stringify(energyLog));
+    updateChart();
+}
+
+/* ── Chart ── */
+function updateChart() {
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const data  = hours.map(h => energyLog[String(h)] || 0);
+    const max   = Math.max(...data, 1);
+    const peak  = hours[data.indexOf(Math.max(...data))];
+
+    document.getElementById('peakTime').textContent  = max > 0 ? `${peak}:00` : '—';
+    document.getElementById('totalDone').textContent = tasks.filter(t => t.done).length;
+    document.getElementById('streakCount').textContent = highStreak;
+
+    const ctx = document.getElementById('energyChart').getContext('2d');
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: hours.map(h => `${h}h`),
+            datasets: [{
+                label: 'Energy Flow',
+                data,
+                borderColor: '#C5B4F0',
+                backgroundColor: 'rgba(197,180,240,0.18)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.45,
+                pointBackgroundColor: '#FFB7C5',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: {
+                backgroundColor: 'rgba(255,255,255,0.9)',
+                titleColor: '#5A5A6E', bodyColor: '#5A5A6E',
+                borderColor: 'rgba(197,180,240,0.4)', borderWidth: 1,
+            }},
+            scales: {
+                x: { display: false, grid: { display: false } },
+                y: { display: false, beginAtZero: true, grid: { display: false } }
+            }
+        }
+    });
+}
+
+/* ── Render Tasks (Array of Objects, O(n)) ── */
+function renderTasks(highlight = [], cls = '') {
+    const container = document.getElementById('tasksContainer');
+    if (tasks.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <span class="big-emoji">🌸</span>
+                No tasks yet ✧<br>Add your first one above 💫
+            </div>`;
+        return;
+    }
+    container.innerHTML = tasks.map((task, idx) => `
+        <div class="task-item ${task.energy} ${highlight.includes(idx) ? cls : ''} ${task.done ? 'done' : ''}">
+            <div class="task-body">
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <div class="task-meta">
+                    <span class="energy-badge energy-${task.energy}">
+                        ${ENERGY_EMOJI[task.energy]} ${task.energy}
+                    </span>
+                    <span>${CAT_EMOJI[task.category]} ${task.category}</span>
+                    <span style="margin-left:auto;font-size:9px;">${formatDate(task.date)}</span>
+                </div>
+            </div>
+            <button class="task-toggle" onclick="toggleTask(${task.id})" title="${task.done ? 'Mark incomplete' : 'Mark done'}">
+                ${task.done ? '⟡' : '✦'}
+            </button>
+        </div>
+    `).join('');
+}
+
+/* ── Toggle ── */
+function toggleTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (!task) return;
+    task.done = !task.done;
+    if (task.done) {
+        logEnergy();
+        if (task.energy === 'high') {
+            highStreak++;
+            checkBreak();
+        } else {
+            highStreak = 0;
+        }
+        showToast('✦ Task done! Great work ✨');
+    } else {
+        highStreak = 0;
+    }
+    saveTasks();
+    updateChart();
+}
+
+function checkBreak() {
+    if (highStreak >= 3) {
+        setTimeout(() => {
+            showToast('🤖✨ Break Oracle: 3 high-focus tasks done! Sakura tea break time ☕🌸 15 min rest = 2x DSA performance ⟡', 6000);
+        }, 400);
+        highStreak = 0;
+    }
+}
+
+/* ── Save ── */
+function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    renderTasks();
+    updateAI();
+}
+
+/* ── Form ── */
+document.getElementById('taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('taskTitle').value.trim();
+    if (!title) return;
+    tasks.unshift({
+        id: Date.now(),
+        title,
+        energy:   document.getElementById('taskEnergy').value,
+        category: document.getElementById('taskCategory').value,
+        done:  false,
+        date:  new Date().toISOString(),
+    });
+    saveTasks();
+    e.target.reset();
+    showToast('✦ Task added to your flow ✨');
+});
+
+/* ── Helpers ── */
+function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(iso) {
+    const d = new Date(iso);
+    return `${d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}`;
+}
+function showToast(msg, duration = 3000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+}
+
+/* ── Init ── */
+updateAI();
+updateChart();
+softSortByMood();
+</script>
+</body>
+</html>
