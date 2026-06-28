@@ -2,7 +2,7 @@
 
 ### 🌸 World's First Mood-Based Productivity App with DSA Visualization
 
-> **Built for:** KK Wagh College of Engineering, Nashik - DSAI Branch  
+> **Built for:**  DSAI Branch  
 > **Tech + Design + DSA = 45 LPA Portfolio Piece #2**
 
 [[Live Demo](https://img.shields.io/badge/✦_Live_Demo-FFB7C5?style=for-the-badge)](https://riya3-collab.github.io/Divaas-Mood-Task-AI-Aesthetic/)
@@ -60,4 +60,4 @@ MIT License - Feel free to fork and add your own mood ✦
 
 ---
 
-**Built with 💜🌸 by Trupti** | *KK Wagh Nashik DSAI* | *45 LPA Loading...* 🐍🚀
+**Built with 💜🌸 by Divaa** | *DSAI* | *45 LPA Loading...* 🐍🚀
